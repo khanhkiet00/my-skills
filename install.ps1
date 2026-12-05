@@ -2,10 +2,12 @@
 #   .\install.ps1                      cài tất cả các nhóm
 #   .\install.ps1 -Groups frontend     chỉ cài nhóm frontend
 #   .\install.ps1 -Update              kéo bản mới nhất của mọi thứ đã liệt kê
+#   .\install.ps1 -Replace harness     gỡ plugin cùng tên từ nguồn khác, cài bản trong danh sách này
 param(
     [ValidateSet('core', 'frontend', 'agent')]
     [string[]]$Groups = @('core', 'frontend', 'agent'),
-    [switch]$Update
+    [switch]$Update,
+    [string[]]$Replace = @()
 )
 
 # Mỗi dòng: repo GitHub chứa marketplace  +  tên-plugin@tên-marketplace
@@ -36,13 +38,51 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
 
 if ($Update) { claude plugin marketplace update }
 
+# Plugin đã cài, theo tên (bỏ phần @marketplace): cùng plugin có thể đã cài từ marketplace khác,
+# vd superpowers@anthropic-plugin-directory. Cài thêm bản thứ hai sẽ nạp skill và hook hai lần.
+$installed = @{}
+((claude plugin list --json) -join "`n" | ConvertFrom-Json) | ForEach-Object {
+    $installed[($_.id -split '@')[0]] = $_.id
+}
+# Tên marketplace -> repo GitHub, để biết plugin đã cài đến từ đâu
+$marketRepo = @{}
+((claude plugin marketplace list --json) -join "`n" | ConvertFrom-Json) | ForEach-Object {
+    $marketRepo[$_.name] = $_.repo
+}
+
 $failed = @()
+$conflicts = @()
 foreach ($group in $Groups) {
     Write-Host "`n== Nhóm $group ==" -ForegroundColor Cyan
     foreach ($item in $catalog[$group]) {
+        $name = ($item.Plugin -split '@')[0]
+        $existing = $installed[$name]
         if ($Update) {
-            claude plugin update $item.Plugin
+            if (-not $existing) { Write-Host "Bỏ qua $name`: chưa cài"; continue }
+            claude plugin update $existing
+        } elseif ($existing -eq $item.Plugin) {
+            Write-Host "Đã có $existing (đúng nguồn $($item.Repo)), bỏ qua." -ForegroundColor DarkGray
+            continue
+        } elseif ($existing -and $Replace -notcontains $name) {
+            $existingMarket = ($existing -split '@')[1]
+            $existingRepo = $marketRepo[$existingMarket]
+            if (-not $existingRepo) { $existingRepo = 'không rõ (cài từ ứng dụng hoặc marketplace đã gỡ)' }
+            Write-Host ""
+            Write-Host "CHÚ Ý: KHÔNG cài $($item.Plugin) vì máy đã có plugin cùng tên '$name' từ nguồn KHÁC." -ForegroundColor Yellow
+            Write-Host "   Muốn cài : $($item.Plugin)   <- $($item.Repo)" -ForegroundColor Yellow
+            Write-Host "   Đang có  : $existing   <- $existingRepo" -ForegroundColor Yellow
+            Write-Host "   Cùng một plugin (vd bản cài từ ứng dụng)? Không cần làm gì." -ForegroundColor Yellow
+            Write-Host "   Khác nhau và muốn dùng bản trong danh sách? Chạy lại với:" -ForegroundColor Yellow
+            Write-Host "      .\install.ps1 -Replace $name" -ForegroundColor Yellow
+            Write-Host "   (Không cài song song được: cả hai cùng tên '$name', skill sẽ đè nhau.)" -ForegroundColor Yellow
+            $conflicts += "$($item.Plugin) (đang có $existing)"
+            continue
         } else {
+            if ($existing) {
+                Write-Host "Thay $existing bằng $($item.Plugin) (theo -Replace)" -ForegroundColor Magenta
+                claude plugin uninstall $existing
+                if ($LASTEXITCODE -ne 0) { $failed += "gỡ $existing"; continue }
+            }
             # Marketplace đã có thì lệnh add chỉ báo trùng, không hỏng gì
             claude plugin marketplace add $item.Repo
             claude plugin install $item.Plugin --scope user
@@ -51,8 +91,29 @@ foreach ($group in $Groups) {
     }
 }
 
+# Cảnh báo skill trùng tên giữa các plugin đang bật và ~/.claude/skills (chỉ báo, không sửa gì).
+# shortcut: không thấy được skill "Do bạn tạo" trong ứng dụng; cần thì kiểm tra tay trên trang plugin.
+$owners = @{}
+$sources = @(((claude plugin list --json) -join "`n" | ConvertFrom-Json) |
+    Where-Object enabled | ForEach-Object { @{ Name = $_.id; Path = $_.installPath } })
+$sources += @{ Name = '~/.claude/skills'; Path = Join-Path $env:USERPROFILE '.claude\skills' }
+foreach ($src in $sources) {
+    if (-not (Test-Path $src.Path)) { continue }
+    Get-ChildItem $src.Path -Recurse -Filter SKILL.md -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.Directory.Name } | Sort-Object -Unique |
+        ForEach-Object { $owners[$_] = @($owners[$_]) + $src.Name | Where-Object { $_ } }
+}
+$dupes = $owners.GetEnumerator() | Where-Object { $_.Value.Count -gt 1 }
+foreach ($d in $dupes) {
+    Write-Host "Skill '$($d.Key)' trùng ở: $($d.Value -join ', ')" -ForegroundColor Yellow
+}
+
+if ($conflicts) {
+    Write-Host "`nCẦN KIỂM TRA - bị bỏ qua vì trùng tên với plugin từ nguồn khác (xem chi tiết ở trên):" -ForegroundColor Yellow
+    $conflicts | ForEach-Object { Write-Host "   - $_" -ForegroundColor Yellow }
+}
 if ($failed) {
     Write-Host "`nCó lỗi ở: $($failed -join ', ')" -ForegroundColor Yellow
-} else {
+} elseif (-not $conflicts) {
     Write-Host "`nXong. Mở phiên Claude Code mới để dùng." -ForegroundColor Green
 }
