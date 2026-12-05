@@ -1,0 +1,12 @@
+{
+  "name": "my-skills",
+  "description": "Bộ skill Claude Code cá nhân",
+  "owner": { "name": "khanhkiet00" },
+  "plugins": [
+    {
+      "name": "frontend",
+      "source": "./plugins/frontend",
+      "description": "Skill giao diện tự viết: UX nền tảng, giao diện đẹp và mượt"
+    }
+  ]
+}
