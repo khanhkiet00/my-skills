@@ -97,12 +97,18 @@ foreach ($group in $Groups) {
 $owners = @{}
 $sources = @(((claude plugin list --json) -join "`n" | ConvertFrom-Json) |
     Where-Object enabled | ForEach-Object { @{ Name = $_.id; Path = $_.installPath } })
-$sources += @{ Name = '~/.claude/skills'; Path = Join-Path $env:USERPROFILE '.claude\skills' }
 foreach ($src in $sources) {
     if (-not (Test-Path $src.Path)) { continue }
     Get-ChildItem $src.Path -Recurse -Filter SKILL.md -ErrorAction SilentlyContinue |
         ForEach-Object { $_.Directory.Name } | Sort-Object -Unique |
         ForEach-Object { $owners[$_] = @($owners[$_]) + $src.Name | Where-Object { $_ } }
+}
+# ~/.claude/skills: duyệt từng thư mục con thay vì -Recurse, vì skill cài bằng "npx skills add"
+# là symlink và Windows PowerShell 5.1 không đi vào symlink khi -Recurse.
+$userSkills = Join-Path $env:USERPROFILE '.claude\skills'
+if (Test-Path $userSkills) {
+    Get-ChildItem $userSkills -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
+        ForEach-Object { $owners[$_.Name] = @($owners[$_.Name]) + '~/.claude/skills' | Where-Object { $_ } }
 }
 $dupes = $owners.GetEnumerator() | Where-Object { $_.Value.Count -gt 1 }
 foreach ($d in $dupes) {
