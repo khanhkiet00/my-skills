@@ -23,6 +23,7 @@ Cập nhật tất cả: `.\install.ps1 -Update`
 | | taste-skill | Leonxlnx/taste-skill |
 | | hallmark | Nutlope/hallmark |
 | | unslop | 0design/unslop-skill (kèm MCP server từ xa) |
+| | lucian-uxui | Seokwoooo/lucian-uxui |
 | agent | harness | revfactory/harness |
 
 Skill của người khác không chép vào đây, chỉ ghi nguồn trong `install.ps1` để luôn nhận bản mới của tác giả.

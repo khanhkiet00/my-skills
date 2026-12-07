@@ -24,6 +24,7 @@ $catalog = [ordered]@{
         @{ Repo = 'Leonxlnx/taste-skill';   Plugin = 'taste-skill@taste-skill' }
         @{ Repo = 'Nutlope/hallmark';       Plugin = 'hallmark@hallmark' }
         @{ Repo = '0design/unslop-skill';   Plugin = 'unslop@unslop' }
+        @{ Repo = 'Seokwoooo/lucian-uxui';  Plugin = 'lucian-uxui@lucian-uxui' }
     )
     # Thiết kế đội agent và sinh skill
     agent    = @(

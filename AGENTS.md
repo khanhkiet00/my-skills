@@ -28,7 +28,7 @@ plugins/frontend/skills/giao-dien-dep-muot/SKILL.md
 install.ps1                              cài skill tự viết + của người khác, chia nhóm
 ```
 
-Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop), `agent` (harness).
+Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop, lucian-uxui), `agent` (harness).
 
 ## Quy tắc bắt buộc
 
