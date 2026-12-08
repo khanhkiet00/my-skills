@@ -25,10 +25,12 @@ Mọi thay đổi làm ở repo này trên máy chính, rồi push lên GitHub (
 plugins/frontend/.claude-plugin/plugin.json
 plugins/frontend/skills/ux-nen-tang/SKILL.md
 plugins/frontend/skills/giao-dien-dep-muot/SKILL.md
+plugins/writing/.claude-plugin/plugin.json
+plugins/writing/skills/van-phong-viet/SKILL.md
 install.ps1                              cài skill tự viết + của người khác, chia nhóm
 ```
 
-Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop, lucian-uxui), `agent` (harness), `writing` (humanizer).
+Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop, lucian-uxui), `agent` (harness), `writing` (humanizer, writing tự viết: van-phong-viet).
 
 ## Quy tắc bắt buộc
 

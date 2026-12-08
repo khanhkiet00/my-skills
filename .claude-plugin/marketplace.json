@@ -7,6 +7,11 @@
       "name": "frontend",
       "source": "./plugins/frontend",
       "description": "Skill giao diện tự viết: UX nền tảng, giao diện đẹp và mượt"
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "description": "Skill viết lách tự viết: văn phong tiếng Việt tự nhiên, bổ sung cho humanizer"
     }
   ]
 }

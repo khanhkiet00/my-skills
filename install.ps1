@@ -33,6 +33,7 @@ $catalog = [ordered]@{
     # Viết lách: Claude tự gọi khi sửa văn bản
     writing  = @(
         @{ Repo = 'blader/humanizer';       Plugin = 'humanizer@humanizer' }     # audit an toàn @ a32f244
+        @{ Repo = 'khanhkiet00/my-skills';  Plugin = 'writing@my-skills' }       # tự viết: van-phong-viet
     )
 }
 

@@ -26,6 +26,7 @@ Cập nhật tất cả: `.\install.ps1 -Update`
 | | lucian-uxui | Seokwoooo/lucian-uxui |
 | agent | harness | revfactory/harness |
 | writing | humanizer | blader/humanizer |
+| | writing (tự viết) | repo này, `plugins/writing` (skill van-phong-viet) |
 
 Skill của người khác không chép vào đây, chỉ ghi nguồn trong `install.ps1` để luôn nhận bản mới của tác giả.
 
