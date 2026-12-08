@@ -4,8 +4,8 @@
 #   .\install.ps1 -Update              kéo bản mới nhất của mọi thứ đã liệt kê
 #   .\install.ps1 -Replace harness     gỡ plugin cùng tên từ nguồn khác, cài bản trong danh sách này
 param(
-    [ValidateSet('core', 'frontend', 'agent')]
-    [string[]]$Groups = @('core', 'frontend', 'agent'),
+    [ValidateSet('core', 'frontend', 'agent', 'writing')]
+    [string[]]$Groups = @('core', 'frontend', 'agent', 'writing'),
     [switch]$Update,
     [string[]]$Replace = @()
 )
@@ -29,6 +29,10 @@ $catalog = [ordered]@{
     # Thiết kế đội agent và sinh skill
     agent    = @(
         @{ Repo = 'revfactory/harness';     Plugin = 'harness@harness-marketplace' }
+    )
+    # Viết lách: Claude tự gọi khi sửa văn bản
+    writing  = @(
+        @{ Repo = 'blader/humanizer';       Plugin = 'humanizer@humanizer' }     # audit an toàn @ a32f244
     )
 }
 

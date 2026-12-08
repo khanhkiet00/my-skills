@@ -28,7 +28,7 @@ plugins/frontend/skills/giao-dien-dep-muot/SKILL.md
 install.ps1                              cài skill tự viết + của người khác, chia nhóm
 ```
 
-Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop, lucian-uxui), `agent` (harness).
+Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` (frontend tự viết, taste-skill, hallmark, unslop, lucian-uxui), `agent` (harness), `writing` (humanizer).
 
 ## Quy tắc bắt buộc
 
@@ -38,6 +38,7 @@ Nhóm trong `install.ps1`: `core` (superpowers, ponytail, karpathy), `frontend` 
 4. Skill của người khác: chỉ thêm dòng nguồn vào `install.ps1`, không chép code vào repo (để nhận cập nhật của tác giả). Ngoại lệ: repo không có `marketplace.json` thì chép vào `plugins/<nhóm>/skills/` và ghi link nguồn ở đầu `SKILL.md`.
 5. `install.ps1` phải lưu UTF-8 có BOM, nếu không Windows PowerShell 5.1 hiển thị sai tiếng Việt.
 6. Một plugin chỉ xuất hiện ở một nhóm trong `install.ps1`, nếu không sẽ bị cài hai lần và script báo lỗi nhầm.
+7. Trước khi thêm, cài hoặc cập nhật bất kỳ plugin/skill nào: chạy skill `skill-audit` trên đúng commit sẽ cài; chỉ thêm khi kết luận AN TOÀN. Ghi commit đã audit vào chú thích cuối dòng trong `$catalog`.
 
 ## Việc 1: Thêm skill tự viết vào nhóm có sẵn
 
